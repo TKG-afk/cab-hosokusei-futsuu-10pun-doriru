@@ -1,233 +1,9 @@
-const EXAM_SECONDS = 10 * 60;
+const EXAM_SECONDS = 15 * 60;
 const WARNING_SECONDS = 5 * 60;
-
-const baseQuestions = [
-  {
-    id: "q01",
-    category: "位置移動",
-    title: "点の時計回り移動",
-    text: "次の並びの ? に入る図を選びなさい。\n左上の点 → 右上の点 → 右下の点 → ?",
-    choices: ["左下の点", "中央の点", "右上の点", "左上の点"],
-    answer: 0,
-    explanation: "点は四隅を時計回りに1つずつ移動しています。右下の次は左下です。"
-  },
-  {
-    id: "q02",
-    category: "位置移動",
-    title: "点の反時計回り移動",
-    text: "次の並びの ? に入る図を選びなさい。\n右上の点 → 左上の点 → 左下の点 → ?",
-    choices: ["右下の点", "中央の点", "右上の点", "左上の点"],
-    answer: 0,
-    explanation: "点は四隅を反時計回りに移動しています。左下の次は右下です。"
-  },
-  {
-    id: "q03",
-    category: "位置移動",
-    title: "1つ飛ばしの移動",
-    text: "次の並びの ? に入る図を選びなさい。\n左上の点 → 右下の点 → 左上の点 → ?",
-    choices: ["右下の点", "右上の点", "左下の点", "中央の点"],
-    answer: 0,
-    explanation: "左上と右下を交互に移動しています。3番目が左上なので、次は右下です。"
-  },
-  {
-    id: "q04",
-    category: "回転",
-    title: "矢印の90度回転",
-    text: "次の並びの ? に入る記号を選びなさい。\n↑ → → → ↓ → ?",
-    choices: ["←", "↑", "→", "↓"],
-    answer: 0,
-    explanation: "矢印は毎回90度ずつ時計回りに回転しています。↓の次は←です。"
-  },
-  {
-    id: "q05",
-    category: "回転",
-    title: "矢印の反時計回り回転",
-    text: "次の並びの ? に入る記号を選びなさい。\n→ → ↑ → ← → ?",
-    choices: ["↓", "→", "↑", "←"],
-    answer: 0,
-    explanation: "矢印は毎回90度ずつ反時計回りに回転しています。←の次は↓です。"
-  },
-  {
-    id: "q06",
-    category: "白黒反転",
-    title: "塗りの交互変化",
-    text: "次の並びの ? に入る図形を選びなさい。\n● → ○ → ● → ?",
-    choices: ["○", "●", "□", "■"],
-    answer: 0,
-    explanation: "塗りつぶしと白抜きが交互に出ています。●の次は○です。"
-  },
-  {
-    id: "q07",
-    category: "白黒反転",
-    title: "形は同じで塗りだけ変化",
-    text: "次の並びの ? に入る図形を選びなさい。\n■ → □ → ■ → □ → ?",
-    choices: ["■", "□", "●", "△"],
-    answer: 0,
-    explanation: "四角形のまま、黒と白が交互に変わります。□の次は■です。"
-  },
-  {
-    id: "q08",
-    category: "形の変化",
-    title: "丸と四角の交互変化",
-    text: "次の並びの ? に入る図形を選びなさい。\n● → ■ → ● → ■ → ?",
-    choices: ["●", "■", "▲", "◆"],
-    answer: 0,
-    explanation: "丸、四角、丸、四角と交互に並んでいます。次は丸です。"
-  },
-  {
-    id: "q09",
-    category: "形の変化",
-    title: "3種類の循環",
-    text: "次の並びの ? に入る図形を選びなさい。\n● → ▲ → ■ → ● → ▲ → ?",
-    choices: ["■", "●", "▲", "◆"],
-    answer: 0,
-    explanation: "●、▲、■の3種類が同じ順番で繰り返されています。▲の次は■です。"
-  },
-  {
-    id: "q10",
-    category: "個数増減",
-    title: "点の数が1つずつ増える",
-    text: "次の並びの ? に入る図を選びなさい。\n● → ●● → ●●● → ?",
-    choices: ["●●●●", "●●", "●●●●●", "●"],
-    answer: 0,
-    explanation: "点の数が1個、2個、3個と1つずつ増えています。次は4個です。"
-  },
-  {
-    id: "q11",
-    category: "個数増減",
-    title: "点の数が1つずつ減る",
-    text: "次の並びの ? に入る図を選びなさい。\n●●●●● → ●●●● → ●●● → ?",
-    choices: ["●●", "●", "●●●●", "●●●"],
-    answer: 0,
-    explanation: "点の数が5個、4個、3個と1つずつ減っています。次は2個です。"
-  },
-  {
-    id: "q12",
-    category: "個数増減",
-    title: "2つずつ増える",
-    text: "次の並びの ? に入る図を選びなさい。\n● → ●●● → ●●●●● → ?",
-    choices: ["●●●●●●●", "●●●●", "●●●●●●", "●●"],
-    answer: 0,
-    explanation: "点の数が1、3、5と2つずつ増えています。次は7個です。"
-  },
-  {
-    id: "q13",
-    category: "複合変化",
-    title: "形と塗りが同時に変化",
-    text: "次の並びの ? に入る図形を選びなさい。\n● → □ → ● → □ → ?",
-    choices: ["●", "□", "○", "■"],
-    answer: 0,
-    explanation: "黒丸と白四角が交互に出ています。□の次は●です。"
-  },
-  {
-    id: "q14",
-    category: "複合変化",
-    title: "形は循環、塗りは交互",
-    text: "次の並びの ? に入る図形を選びなさい。\n● → △ → ■ → ○ → ▲ → ?",
-    choices: ["□", "●", "△", "■"],
-    answer: 0,
-    explanation: "形は丸、三角、四角の順で循環し、塗りは黒、白、黒、白と交互です。6番目は白四角です。"
-  },
-  {
-    id: "q15",
-    category: "数列型",
-    title: "差が一定の数列",
-    text: "次の並びの ? に入る数を選びなさい。\n3 → 7 → 11 → 15 → ?",
-    choices: ["19", "18", "20", "21"],
-    answer: 0,
-    explanation: "毎回4ずつ増えています。15 + 4 = 19です。"
-  },
-  {
-    id: "q16",
-    category: "数列型",
-    title: "差が増える数列",
-    text: "次の並びの ? に入る数を選びなさい。\n2 → 5 → 9 → 14 → ?",
-    choices: ["20", "19", "21", "18"],
-    answer: 0,
-    explanation: "増え方が+3、+4、+5と1ずつ大きくなっています。次は+6なので20です。"
-  },
-  {
-    id: "q17",
-    category: "数列型",
-    title: "2倍して1を足す",
-    text: "次の並びの ? に入る数を選びなさい。\n1 → 3 → 7 → 15 → ?",
-    choices: ["31", "30", "32", "29"],
-    answer: 0,
-    explanation: "前の数を2倍して1を足しています。15 × 2 + 1 = 31です。"
-  },
-  {
-    id: "q18",
-    category: "対応関係",
-    title: "左右反転の対応",
-    text: "AとBの関係と同じになるように、? に入るものを選びなさい。\nA: 左上の点 → 右上の点\nB: 左下の点 → ?",
-    choices: ["右下の点", "左上の点", "右上の点", "中央の点"],
-    answer: 0,
-    explanation: "Aでは左から右へ水平移動しています。同じ関係なら左下は右下になります。"
-  },
-  {
-    id: "q19",
-    category: "対応関係",
-    title: "上下反転の対応",
-    text: "AとBの関係と同じになるように、? に入るものを選びなさい。\nA: 上の点 → 下の点\nB: 左上の点 → ?",
-    choices: ["左下の点", "右上の点", "右下の点", "中央の点"],
-    answer: 0,
-    explanation: "Aでは上下が反転しています。左上を上下反転すると左下です。"
-  },
-  {
-    id: "q20",
-    category: "対応関係",
-    title: "塗り反転の対応",
-    text: "AとBの関係と同じになるように、? に入る図形を選びなさい。\nA: ● → ○\nB: ■ → ?",
-    choices: ["□", "■", "○", "●"],
-    answer: 0,
-    explanation: "Aでは形は同じで、塗りが黒から白に反転しています。■は□になります。"
-  },
-  {
-    id: "q21",
-    category: "回転",
-    title: "180度回転",
-    text: "AとBの関係と同じになるように、? に入る矢印を選びなさい。\nA: ↑ → ↓\nB: → → ?",
-    choices: ["←", "→", "↑", "↓"],
-    answer: 0,
-    explanation: "Aでは矢印が180度回転しています。→を180度回転すると←です。"
-  },
-  {
-    id: "q22",
-    category: "位置と塗り",
-    title: "移動と反転の同時処理",
-    text: "次の並びの ? に入る状態を選びなさい。\n左上の黒点 → 右上の白点 → 右下の黒点 → ?",
-    choices: ["左下の白点", "左下の黒点", "中央の白点", "左上の白点"],
-    answer: 0,
-    explanation: "位置は時計回りに移動し、色は黒と白が交互に反転しています。次は左下の白点です。"
-  },
-  {
-    id: "q23",
-    category: "位置と形",
-    title: "2つの規則を同時に見る",
-    text: "次の並びの ? に入る状態を選びなさい。\n左上の● → 右上の▲ → 右下の■ → ?",
-    choices: ["左下の●", "左下の▲", "中央の■", "左上の●"],
-    answer: 0,
-    explanation: "位置は時計回りに移動し、形は●、▲、■の順で循環しています。次は左下の●です。"
-  },
-  {
-    id: "q24",
-    category: "組み合わせ",
-    title: "2列を別々に読む",
-    text: "次の並びの ? に入る組み合わせを選びなさい。\n上段: ● → ○ → ● → ?\n下段: ▲ → ▲▲ → ▲▲▲ → ?",
-    choices: ["上段○ / 下段▲▲▲▲", "上段● / 下段▲▲", "上段○ / 下段▲", "上段□ / 下段▲▲▲▲"],
-    answer: 0,
-    explanation: "上段は黒白が交互、下段は三角が1個ずつ増えています。次は上段○、下段4個です。"
-  },
-  {
-    id: "q25",
-    category: "総合",
-    title: "循環と増減の複合",
-    text: "次の並びの ? に入る図を選びなさい。\n● → ▲▲ → ■■■ → ●●●● → ?",
-    choices: ["▲▲▲▲▲", "■■■■", "●●●●●", "▲▲▲"],
-    answer: 0,
-    explanation: "形は●、▲、■の順で循環し、個数は1、2、3、4と増えています。次は▲が5個です。"
-  }
-];
+const QUESTION_COUNT = 40;
+const QUESTION_BANK_SIZE = 100;
+const DIFFICULTIES = ["普通", "少し難しい"];
+const QUESTION_TYPES = ["位置移動", "回転", "白黒反転", "形の循環", "個数増減", "複合変化", "対応関係", "二段変化"];
 
 const POSITIONS = {
   tl: "left:28%;top:28%",
@@ -241,12 +17,51 @@ const POSITIONS = {
   center: "left:50%;top:50%"
 };
 
+const POSITION_LABELS = {
+  tl: "左上",
+  tr: "右上",
+  br: "右下",
+  bl: "左下",
+  top: "上",
+  right: "右",
+  bottom: "下",
+  left: "左",
+  center: "中央"
+};
+
+const SHAPE_LABELS = {
+  circle: "丸",
+  square: "四角",
+  triangle: "三角"
+};
+
+const TONE_LABELS = {
+  black: "黒",
+  white: "白"
+};
+
+const ARROW_LABELS = {
+  up: "上矢印",
+  right: "右矢印",
+  down: "下矢印",
+  left: "左矢印"
+};
+
+const app = document.querySelector("#app");
+
+const state = {
+  current: 0,
+  answers: {},
+  startedAt: Date.now(),
+  timerId: null
+};
+
 function card(content, extra = "") {
   return `<div class="rule-card ${extra}">${content}</div>`;
 }
 
 function missingCard() {
-  return card("<span class=\"missing-mark\">?</span>", "missing-card");
+  return card('<span class="missing-mark">?</span>', "missing-card");
 }
 
 function dot(pos, tone = "black") {
@@ -270,107 +85,55 @@ function countShapes(type, count, tone = "black") {
 }
 
 function splitCard(top, bottom) {
-  return `<div class="split-rule-card"><div>${top}</div><div>${bottom}</div></div>`;
+  return `<div class="split-rule-card"><div>${renderCell(top, true)}</div><div>${renderCell(bottom, true)}</div></div>`;
 }
 
 function sequence(cells) {
-  return `<div class="rule-sequence">${cells.map((cell, index) => `${index ? "<span class=\"rule-arrow\">→</span>" : ""}${cell}`).join("")}</div>`;
+  return `<div class="rule-sequence">${cells.map((cell, index) => `${index ? '<span class="rule-arrow">→</span>' : ""}${cell}`).join("")}</div>`;
 }
 
 function relation(left, right, lowerLeft, lowerRight) {
   return `<div class="relation-visual">
-    <div class="relation-row"><span>A</span>${left}<span class="rule-arrow">→</span>${right}</div>
-    <div class="relation-row"><span>B</span>${lowerLeft}<span class="rule-arrow">→</span>${lowerRight}</div>
+    <div class="relation-row"><span>A</span>${renderCell(left)}<span class="rule-arrow">→</span>${renderCell(right)}</div>
+    <div class="relation-row"><span>B</span>${renderCell(lowerLeft)}<span class="rule-arrow">→</span>${renderCell(lowerRight)}</div>
   </div>`;
 }
 
-function choiceVisual(text) {
-  if (text.includes("左上")) return card(dot("tl"));
-  if (text.includes("右上")) return card(dot("tr"));
-  if (text.includes("右下")) return card(dot("br"));
-  if (text.includes("左下")) return card(dot("bl"));
-  if (text.includes("中央")) return card(dot("center"));
-  if (text === "←") return card(arrowShape("left"));
-  if (text === "→") return card(arrowShape("right"));
-  if (text === "↑") return card(arrowShape("up"));
-  if (text === "↓") return card(arrowShape("down"));
-  if (text === "●") return card(shape("circle", "black"));
-  if (text === "○") return card(shape("circle", "white"));
-  if (text === "■") return card(shape("square", "black"));
-  if (text === "□") return card(shape("square", "white"));
-  if (text === "▲") return card(shape("triangle", "black"));
-  if (text === "△") return card(shape("triangle", "white"));
-  if (/^●+$/.test(text)) return countShapes("circle", text.length, "black");
-  if (/^▲+$/.test(text)) return countShapes("triangle", text.length, "black");
-  if (/^■+$/.test(text)) return countShapes("square", text.length, "black");
-  if (/^\d+$/.test(text)) return numberCard(text);
-  return card(`<span class="viz-label">${text}</span>`);
+function renderCell(item, nested = false) {
+  if (!item) return missingCard();
+  if (item.kind === "missing") return missingCard();
+  if (item.kind === "dot") return card(dot(item.pos, item.tone || "black"));
+  if (item.kind === "shape") return card(shape(item.shape, item.tone || "black", item.pos || "center"));
+  if (item.kind === "arrow") return card(arrowShape(item.dir));
+  if (item.kind === "count") return countShapes(item.shape, item.count, item.tone || "black");
+  if (item.kind === "number") return numberCard(item.value);
+  if (item.kind === "split") return splitCard(item.top, item.bottom);
+  if (nested && item.kind === "raw") return item.html;
+  return card(`<span class="viz-label">${item.label || ""}</span>`);
 }
 
-function addVisuals() {
-  const byId = Object.fromEntries(baseQuestions.map((question) => [question.id, question]));
-  const set = (id, visual, choiceVisuals = null, text = "下の並びを見て、? に入るものを選びなさい。") => {
-    byId[id].text = text;
-    byId[id].visual = visual;
-    byId[id].choiceVisuals = choiceVisuals || byId[id].choices.map(choiceVisual);
-  };
-
-  set("q01", sequence([card(dot("tl")), card(dot("tr")), card(dot("br")), missingCard()]));
-  set("q02", sequence([card(dot("tr")), card(dot("tl")), card(dot("bl")), missingCard()]));
-  set("q03", sequence([card(dot("tl")), card(dot("br")), card(dot("tl")), missingCard()]));
-  set("q04", sequence([card(arrowShape("up")), card(arrowShape("right")), card(arrowShape("down")), missingCard()]));
-  set("q05", sequence([card(arrowShape("right")), card(arrowShape("up")), card(arrowShape("left")), missingCard()]));
-  set("q06", sequence([card(shape("circle", "black")), card(shape("circle", "white")), card(shape("circle", "black")), missingCard()]));
-  set("q07", sequence([card(shape("square", "black")), card(shape("square", "white")), card(shape("square", "black")), card(shape("square", "white")), missingCard()]));
-  set("q08", sequence([card(shape("circle", "black")), card(shape("square", "black")), card(shape("circle", "black")), card(shape("square", "black")), missingCard()]));
-  set("q09", sequence([card(shape("circle", "black")), card(shape("triangle", "black")), card(shape("square", "black")), card(shape("circle", "black")), card(shape("triangle", "black")), missingCard()]));
-  set("q10", sequence([countShapes("circle", 1), countShapes("circle", 2), countShapes("circle", 3), missingCard()]));
-  set("q11", sequence([countShapes("circle", 5), countShapes("circle", 4), countShapes("circle", 3), missingCard()]));
-  set("q12", sequence([countShapes("circle", 1), countShapes("circle", 3), countShapes("circle", 5), missingCard()]));
-  set("q13", sequence([card(shape("circle", "black")), card(shape("square", "white")), card(shape("circle", "black")), card(shape("square", "white")), missingCard()]));
-  set("q14", sequence([card(shape("circle", "black")), card(shape("triangle", "white")), card(shape("square", "black")), card(shape("circle", "white")), card(shape("triangle", "black")), missingCard()]));
-  set("q15", sequence([numberCard(3), numberCard(7), numberCard(11), numberCard(15), missingCard()]));
-  set("q16", sequence([numberCard(2), numberCard(5), numberCard(9), numberCard(14), missingCard()]));
-  set("q17", sequence([numberCard(1), numberCard(3), numberCard(7), numberCard(15), missingCard()]));
-  set("q18", relation(card(dot("tl")), card(dot("tr")), card(dot("bl")), missingCard()), null, "AとBが同じ関係になるように、? に入るものを選びなさい。");
-  set("q19", relation(card(dot("top")), card(dot("bottom")), card(dot("tl")), missingCard()), null, "AとBが同じ関係になるように、? に入るものを選びなさい。");
-  set("q20", relation(card(shape("circle", "black")), card(shape("circle", "white")), card(shape("square", "black")), missingCard()), null, "AとBが同じ関係になるように、? に入るものを選びなさい。");
-  set("q21", relation(card(arrowShape("up")), card(arrowShape("down")), card(arrowShape("right")), missingCard()), null, "AとBが同じ関係になるように、? に入るものを選びなさい。");
-  set("q22", sequence([card(dot("tl", "black")), card(dot("tr", "white")), card(dot("br", "black")), missingCard()]), [
-    card(dot("bl", "white")),
-    card(dot("bl", "black")),
-    card(dot("center", "white")),
-    card(dot("tl", "white"))
-  ]);
-  set("q23", sequence([card(shape("circle", "black", "tl")), card(shape("triangle", "black", "tr")), card(shape("square", "black", "br")), missingCard()]), [
-    card(shape("circle", "black", "bl")),
-    card(shape("triangle", "black", "bl")),
-    card(shape("square", "black", "center")),
-    card(shape("circle", "black", "tl"))
-  ]);
-  set("q24", sequence([
-    splitCard(card(shape("circle", "black")), countShapes("triangle", 1)),
-    splitCard(card(shape("circle", "white")), countShapes("triangle", 2)),
-    splitCard(card(shape("circle", "black")), countShapes("triangle", 3)),
-    splitCard(missingCard(), missingCard())
-  ]), [
-    splitCard(card(shape("circle", "white")), countShapes("triangle", 4)),
-    splitCard(card(shape("circle", "black")), countShapes("triangle", 2)),
-    splitCard(card(shape("circle", "white")), countShapes("triangle", 1)),
-    splitCard(card(shape("square", "white")), countShapes("triangle", 4))
-  ]);
-  set("q25", sequence([countShapes("circle", 1), countShapes("triangle", 2), countShapes("square", 3), countShapes("circle", 4), missingCard()]), [
-    countShapes("triangle", 5),
-    countShapes("square", 4),
-    countShapes("circle", 5),
-    countShapes("triangle", 3)
-  ]);
+function itemLabel(item) {
+  if (!item) return "?";
+  if (item.kind === "dot") return `${POSITION_LABELS[item.pos]}の${TONE_LABELS[item.tone || "black"]}点`;
+  if (item.kind === "shape") return `${item.pos ? `${POSITION_LABELS[item.pos]}の` : ""}${TONE_LABELS[item.tone || "black"]}${SHAPE_LABELS[item.shape]}`;
+  if (item.kind === "arrow") return ARROW_LABELS[item.dir];
+  if (item.kind === "count") return `${TONE_LABELS[item.tone || "black"]}${SHAPE_LABELS[item.shape]}${item.count}個`;
+  if (item.kind === "number") return String(item.value);
+  if (item.kind === "split") return `上段:${itemLabel(item.top)} / 下段:${itemLabel(item.bottom)}`;
+  return item.label || "?";
 }
 
-addVisuals();
+function signature(item) {
+  if (!item) return "missing";
+  return JSON.stringify(item);
+}
 
-function shuffleQuestions(source) {
-  const result = [...source];
+function rotateList(list, index) {
+  return list[((index % list.length) + list.length) % list.length];
+}
+
+function shuffleRandom(items) {
+  const result = [...items];
   for (let i = result.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
@@ -378,16 +141,273 @@ function shuffleQuestions(source) {
   return result;
 }
 
-let questions = shuffleQuestions(baseQuestions);
+function makeChoices(correct, candidates) {
+  const seen = new Set([signature(correct)]);
+  const picked = [correct];
 
-const app = document.querySelector("#app");
+  candidates.forEach((candidate) => {
+    const sig = signature(candidate);
+    if (picked.length < 5 && !seen.has(sig)) {
+      picked.push(candidate);
+      seen.add(sig);
+    }
+  });
 
-const state = {
-  current: 0,
-  answers: {},
-  startedAt: Date.now(),
-  timerId: null
-};
+  const fallback = [
+    { kind: "shape", shape: "circle", tone: "black" },
+    { kind: "shape", shape: "circle", tone: "white" },
+    { kind: "shape", shape: "square", tone: "black" },
+    { kind: "shape", shape: "triangle", tone: "black" },
+    { kind: "dot", pos: "center", tone: "black" },
+    { kind: "arrow", dir: "right" },
+    { kind: "count", shape: "circle", count: 4, tone: "black" }
+  ];
+
+  fallback.forEach((candidate) => {
+    const sig = signature(candidate);
+    if (picked.length < 5 && !seen.has(sig)) {
+      picked.push(candidate);
+      seen.add(sig);
+    }
+  });
+
+  return shuffleRandom(picked);
+}
+
+function buildQuestion(id, type, difficulty, visual, correct, candidates, title, explanation) {
+  const choices = makeChoices(correct, candidates);
+  return {
+    id: `q${String(id).padStart(3, "0")}`,
+    category: `${type} / ${difficulty}`,
+    type,
+    difficulty,
+    title,
+    text: "下の並びを見て、? に入るものを選びなさい。",
+    visual,
+    choices: choices.map(itemLabel),
+    choiceVisuals: choices.map(renderCell),
+    answer: choices.findIndex((choice) => signature(choice) === signature(correct)),
+    explanation
+  };
+}
+
+function buildPositionQuestion(id, difficulty, n) {
+  const corners = ["tl", "tr", "br", "bl"];
+  const step = difficulty === "少し難しい" ? 2 : 1;
+  const toneFlip = difficulty === "少し難しい";
+  const start = n % corners.length;
+  const items = [0, 1, 2, 3].map((i) => ({
+    kind: "dot",
+    pos: rotateList(corners, start + i * step),
+    tone: toneFlip && i % 2 ? "white" : "black"
+  }));
+  const correct = {
+    kind: "dot",
+    pos: rotateList(corners, start + 4 * step),
+    tone: toneFlip && 4 % 2 ? "white" : "black"
+  };
+  const candidates = corners.flatMap((pos) => [
+    { kind: "dot", pos, tone: "black" },
+    { kind: "dot", pos, tone: "white" }
+  ]);
+  const visual = sequence([...items.map(renderCell), missingCard()]);
+  const title = difficulty === "少し難しい" ? "位置移動と白黒の同時変化" : "点の位置移動";
+  const explanation = difficulty === "少し難しい"
+    ? "点の位置が一定間隔で移動し、色も黒と白で交互に変わります。位置と色を別々に追うと見抜きやすいです。"
+    : "点が四隅を一定方向に1つずつ移動しています。次の位置を同じ方向に進めます。";
+  return buildQuestion(id, "位置移動", difficulty, visual, correct, candidates, title, explanation);
+}
+
+function buildRotationQuestion(id, difficulty, n) {
+  const dirs = ["up", "right", "down", "left"];
+  const step = difficulty === "少し難しい" ? -1 : 1;
+  const start = n % dirs.length;
+  const items = [0, 1, 2, 3].map((i) => ({ kind: "arrow", dir: rotateList(dirs, start + i * step) }));
+  const correct = { kind: "arrow", dir: rotateList(dirs, start + 4 * step) };
+  const candidates = dirs.map((dir) => ({ kind: "arrow", dir }));
+  const visual = sequence([...items.map(renderCell), missingCard()]);
+  const title = difficulty === "少し難しい" ? "反時計回りの回転" : "90度ずつ回転";
+  const explanation = "矢印の向きが毎回90度ずつ回転しています。回転方向を決めて、次の向きを選びます。";
+  return buildQuestion(id, "回転", difficulty, visual, correct, candidates, title, explanation);
+}
+
+function buildColorQuestion(id, difficulty, n) {
+  const shapes = difficulty === "少し難しい" ? ["circle", "square", "triangle"] : ["circle"];
+  const start = n % shapes.length;
+  const items = [0, 1, 2, 3].map((i) => ({
+    kind: "shape",
+    shape: rotateList(shapes, start + i),
+    tone: i % 2 ? "white" : "black"
+  }));
+  const correct = {
+    kind: "shape",
+    shape: rotateList(shapes, start + 4),
+    tone: 4 % 2 ? "white" : "black"
+  };
+  const candidates = ["circle", "square", "triangle"].flatMap((shapeName) => [
+    { kind: "shape", shape: shapeName, tone: "black" },
+    { kind: "shape", shape: shapeName, tone: "white" }
+  ]);
+  const visual = sequence([...items.map(renderCell), missingCard()]);
+  const title = difficulty === "少し難しい" ? "形の循環と白黒反転" : "白黒の交互変化";
+  const explanation = difficulty === "少し難しい"
+    ? "形は丸・四角・三角で循環し、色は黒白で交互に変わります。2つの法則を分けて見ます。"
+    : "同じ形のまま、色だけが黒と白で交互に変わっています。";
+  return buildQuestion(id, "白黒反転", difficulty, visual, correct, candidates, title, explanation);
+}
+
+function buildShapeCycleQuestion(id, difficulty, n) {
+  const cycle = difficulty === "少し難しい" ? ["circle", "triangle", "square", "triangle"] : ["circle", "triangle", "square"];
+  const start = n % cycle.length;
+  const items = [0, 1, 2, 3, 4].map((i) => ({ kind: "shape", shape: rotateList(cycle, start + i), tone: "black" }));
+  const correct = { kind: "shape", shape: rotateList(cycle, start + 5), tone: "black" };
+  const candidates = ["circle", "square", "triangle"].map((shapeName) => ({ kind: "shape", shape: shapeName, tone: "black" }));
+  const visual = sequence([...items.map(renderCell), missingCard()]);
+  const title = difficulty === "少し難しい" ? "4拍の形の循環" : "形の循環";
+  const explanation = "図形の種類が一定の順番で繰り返されています。何番目の形が次に来るかを数えます。";
+  return buildQuestion(id, "形の循環", difficulty, visual, correct, candidates, title, explanation);
+}
+
+function buildCountQuestion(id, difficulty, n) {
+  const shapeName = rotateList(["circle", "square", "triangle"], n);
+  const delta = difficulty === "少し難しい" ? 2 : 1;
+  const start = difficulty === "少し難しい" ? 1 + (n % 2) : 1;
+  const items = [0, 1, 2, 3].map((i) => ({ kind: "count", shape: shapeName, count: start + i * delta, tone: "black" }));
+  const correct = { kind: "count", shape: shapeName, count: start + 4 * delta, tone: "black" };
+  const candidates = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((count) => ({ kind: "count", shape: shapeName, count, tone: "black" }));
+  const visual = sequence([...items.map(renderCell), missingCard()]);
+  const title = difficulty === "少し難しい" ? "個数が2個ずつ増える" : "個数が1個ずつ増える";
+  const explanation = `図形の個数が毎回${delta}個ずつ増えています。次の個数を同じ増え方で求めます。`;
+  return buildQuestion(id, "個数増減", difficulty, visual, correct, candidates, title, explanation);
+}
+
+function buildCompositeQuestion(id, difficulty, n) {
+  const positions = ["tl", "tr", "br", "bl"];
+  const shapes = ["circle", "square", "triangle"];
+  const items = [0, 1, 2, 3].map((i) => ({
+    kind: "shape",
+    shape: rotateList(shapes, n + i),
+    tone: difficulty === "少し難しい" && i % 2 ? "white" : "black",
+    pos: rotateList(positions, n + i)
+  }));
+  const correct = {
+    kind: "shape",
+    shape: rotateList(shapes, n + 4),
+    tone: difficulty === "少し難しい" && 4 % 2 ? "white" : "black",
+    pos: rotateList(positions, n + 4)
+  };
+  const candidates = positions.flatMap((pos) => shapes.map((shapeName) => ({
+    kind: "shape",
+    shape: shapeName,
+    tone: difficulty === "少し難しい" && pos === "tr" ? "white" : "black",
+    pos
+  })));
+  const visual = sequence([...items.map(renderCell), missingCard()]);
+  const title = difficulty === "少し難しい" ? "位置・形・色の複合変化" : "位置と形の複合変化";
+  const explanation = difficulty === "少し難しい"
+    ? "位置、形、色が同時に変化します。位置は四隅を進み、形は循環し、色は交互に変わります。"
+    : "位置は四隅を移動し、形も一定の順番で変わります。2つの法則を別々に追います。";
+  return buildQuestion(id, "複合変化", difficulty, visual, correct, candidates, title, explanation);
+}
+
+function buildRelationQuestion(id, difficulty, n) {
+  const baseShape = rotateList(["circle", "square", "triangle"], n);
+  const otherShape = rotateList(["square", "triangle", "circle"], n);
+  const leftA = { kind: "shape", shape: baseShape, tone: "black", pos: "left" };
+  const rightA = difficulty === "少し難しい"
+    ? { kind: "shape", shape: otherShape, tone: "white", pos: "right" }
+    : { kind: "shape", shape: baseShape, tone: "black", pos: "right" };
+  const leftB = { kind: "shape", shape: otherShape, tone: "black", pos: "left" };
+  const correct = difficulty === "少し難しい"
+    ? { kind: "shape", shape: baseShape, tone: "white", pos: "right" }
+    : { kind: "shape", shape: otherShape, tone: "black", pos: "right" };
+  const candidates = ["circle", "square", "triangle"].flatMap((shapeName) => [
+    { kind: "shape", shape: shapeName, tone: "black", pos: "right" },
+    { kind: "shape", shape: shapeName, tone: "white", pos: "right" }
+  ]);
+  const visual = relation(leftA, rightA, leftB, { kind: "missing" });
+  const title = difficulty === "少し難しい" ? "対応関係の形と色" : "対応関係の位置移動";
+  const explanation = difficulty === "少し難しい"
+    ? "Aの変化と同じように、位置を右へ移し、形を入れ替え、色を白にします。"
+    : "Aでは図形が左から右へ移動しています。Bにも同じ関係を当てはめます。";
+  return buildQuestion(id, "対応関係", difficulty, visual, correct, candidates, title, explanation);
+}
+
+function buildSplitQuestion(id, difficulty, n) {
+  const topShapes = ["circle", "square", "triangle"];
+  const bottomShape = rotateList(["circle", "square", "triangle"], n + 1);
+  const items = [0, 1, 2].map((i) => ({
+    kind: "split",
+    top: { kind: "shape", shape: rotateList(topShapes, n + i), tone: i % 2 ? "white" : "black" },
+    bottom: { kind: "count", shape: bottomShape, count: difficulty === "少し難しい" ? 2 + i * 2 : 1 + i, tone: "black" }
+  }));
+  const correct = {
+    kind: "split",
+    top: { kind: "shape", shape: rotateList(topShapes, n + 3), tone: 3 % 2 ? "white" : "black" },
+    bottom: { kind: "count", shape: bottomShape, count: difficulty === "少し難しい" ? 8 : 4, tone: "black" }
+  };
+  const candidates = [
+    correct,
+    { kind: "split", top: { kind: "shape", shape: rotateList(topShapes, n + 2), tone: "black" }, bottom: { kind: "count", shape: bottomShape, count: 4, tone: "black" } },
+    { kind: "split", top: { kind: "shape", shape: rotateList(topShapes, n + 3), tone: "black" }, bottom: { kind: "count", shape: bottomShape, count: 5, tone: "black" } },
+    { kind: "split", top: { kind: "shape", shape: rotateList(topShapes, n + 1), tone: "white" }, bottom: { kind: "count", shape: bottomShape, count: 3, tone: "black" } },
+    { kind: "split", top: { kind: "shape", shape: rotateList(topShapes, n + 3), tone: "white" }, bottom: { kind: "count", shape: bottomShape, count: difficulty === "少し難しい" ? 6 : 2, tone: "black" } }
+  ];
+  const visual = sequence([...items.map(renderCell), missingCard()]);
+  const title = difficulty === "少し難しい" ? "二段の複合法則" : "二段の法則";
+  const explanation = difficulty === "少し難しい"
+    ? "上段は形と白黒が変化し、下段は個数が2個ずつ増えています。上下を別々に処理します。"
+    : "上段は形が循環し、下段は個数が1個ずつ増えます。二段を別々に読むと解きやすいです。";
+  return buildQuestion(id, "二段変化", difficulty, visual, correct, candidates, title, explanation);
+}
+
+function buildQuestionBank() {
+  const builders = {
+    位置移動: buildPositionQuestion,
+    回転: buildRotationQuestion,
+    白黒反転: buildColorQuestion,
+    形の循環: buildShapeCycleQuestion,
+    個数増減: buildCountQuestion,
+    複合変化: buildCompositeQuestion,
+    対応関係: buildRelationQuestion,
+    二段変化: buildSplitQuestion
+  };
+  const bank = [];
+
+  for (let i = 0; i < QUESTION_BANK_SIZE; i += 1) {
+    const id = i + 1;
+    const difficulty = i < QUESTION_BANK_SIZE / 2 ? "普通" : "少し難しい";
+    const type = QUESTION_TYPES[i % QUESTION_TYPES.length];
+    bank.push(builders[type](id, difficulty, i + 5));
+  }
+
+  return bank;
+}
+
+function selectBalancedQuestions(bank) {
+  const perDifficulty = QUESTION_COUNT / DIFFICULTIES.length;
+  const selected = [];
+
+  DIFFICULTIES.forEach((difficulty) => {
+    const categories = shuffleRandom(QUESTION_TYPES);
+    const baseCount = Math.floor(perDifficulty / categories.length);
+    const remainder = perDifficulty % categories.length;
+    const bucket = [];
+
+    categories.forEach((type, index) => {
+      const take = baseCount + (index < remainder ? 1 : 0);
+      const candidates = bank.filter((question) => question.difficulty === difficulty && question.type === type);
+      bucket.push(...shuffleRandom(candidates).slice(0, take));
+    });
+
+    selected.push(...bucket);
+  });
+
+  return shuffleRandom(selected).slice(0, QUESTION_COUNT);
+}
+
+const questionBank = buildQuestionBank();
+let questions = selectBalancedQuestions(questionBank);
 
 function cloneTemplate(selector) {
   return document.querySelector(selector).content.cloneNode(true);
@@ -481,7 +501,7 @@ function goPrev() {
 }
 
 function resetExam() {
-  questions = shuffleQuestions(baseQuestions);
+  questions = selectBalancedQuestions(questionBank);
   state.current = 0;
   state.answers = {};
   state.startedAt = Date.now();
@@ -558,9 +578,9 @@ function renderResult() {
 }
 
 function resultMessage(percent) {
-  if (percent >= 80) return "普通レベルのCAB法則性をかなり安定して読めています。複合変化も同じ調子で反復しましょう。";
-  if (percent >= 60) return "基本の見分け方はできています。位置、形、塗り、個数を別々に見るとさらに安定します。";
-  return "まずは1つの規則だけを素早く見つける練習から始めましょう。解説でどの要素が変化しているか確認してください。";
+  if (percent >= 80) return "CAB法則性をかなり安定して読めています。複合法則もこの調子で反復しましょう。";
+  if (percent >= 60) return "基本の見方はできています。位置、形、色、個数を別々に追う練習を続けると安定します。";
+  return "まずは1つの変化だけを見つける練習から始めましょう。解説で、どの要素が変化しているか確認してください。";
 }
 
 function renderReview() {
@@ -580,6 +600,7 @@ function renderReview() {
       </div>
       <h2>${question.title}</h2>
       <p class="question-text">${question.text}</p>
+      <div class="rule-visual">${question.visual || ""}</div>
       <div class="answer-block">
         <div class="answer-box">
           <span class="answer-label">あなたの回答</span>
